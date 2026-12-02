@@ -85,6 +85,37 @@
   .debrief-body table{background:#fff;font-size:.93rem}
   .debrief-body td:nth-child(2):not(:last-child){white-space:nowrap}
   @media print{details.debrief{display:none}}
+  /* ---------- Phone layout ---------- */
+  @media (max-width:640px){
+    main{padding:12px 10px 110px}
+    section.card{padding:16px 14px 20px;border-radius:10px}
+    header.top{padding:18px 14px 14px}
+    header.top h1{font-size:1.3rem}
+    header.top p{font-size:.9rem}
+    .scent{gap:8px}
+    .chip{width:24px;height:24px;font-size:.8rem}
+    nav.tabs{padding:0 6px;gap:0}
+    nav.tabs button{padding:11px 10px;font-size:.92rem}
+    nav.tabs .long{display:none}
+    /* answer tables become stacked cards: one block per row, each box labelled */
+    table.answers, table.answers tbody, table.answers tr, table.answers td{display:block;width:100%!important}
+    table.answers tr:first-child{display:none}
+    table.answers tr{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;overflow:hidden;background:#fff}
+    table.answers td{border:none;border-top:1px solid var(--line);padding:8px 10px}
+    table.answers td:first-child{border-top:none}
+    table.answers td.rowlabel{background:#f1f2f5;text-align:left!important;font-size:.98rem}
+    table.answers td[data-th]:not(.rowlabel)::before{content:attr(data-th);display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:3px}
+    table.answers td textarea{border:1px solid var(--line);background:#fcfcfd;padding:8px 10px;min-height:64px}
+    table.answers select{max-width:220px}
+    table.answers td.rowlabel[data-th="Area"]::before{content:"Area "}
+    .debrief-body table{font-size:.85rem}
+    .debrief-body th,.debrief-body td{padding:6px}
+    .bar .wrap{padding:6px 10px;gap:8px;flex-wrap:nowrap}
+    .bar .status{min-width:0;font-size:.78rem}
+    .bar button{padding:7px 10px;font-size:.82rem;white-space:nowrap}
+    .bar .long{display:none}
+    .actnav button{padding:9px 12px}
+  }
 </style>
 </head>
 <body>
@@ -335,7 +366,7 @@
 <div class="bar"><div class="wrap">
   <div class="status"><span id="status">Answers save automatically in this browser.</span>
     <div class="progress"><div id="prog"></div></div></div>
-  <button class="secondary" id="btnDownload" type="button">Download my answers</button>
+  <button class="secondary" id="btnDownload" type="button">Download<span class="long"> my answers</span></button>
 </div></div>
 
 <script>
@@ -367,13 +398,21 @@ persist();
 
 fields.forEach(f => { if (state[f.id] != null) f.value = state[f.id]; });
 
+/* ---------- Answer tables: label each cell for the phone layout ---------- */
+document.querySelectorAll("section.activity table").forEach(tbl => {
+  if (!tbl.querySelector("textarea, select") || tbl.closest(".debrief")) return;
+  tbl.classList.add("answers");
+  const heads = [...tbl.rows[0].cells].map(c => c.textContent.trim());
+  [...tbl.rows].slice(1).forEach(r => [...r.cells].forEach((c, i) => { if (heads[i]) c.dataset.th = heads[i]; }));
+});
+
 /* ---------- Tabs ---------- */
 const tabs = $("tabs");
 acts.forEach((sec, i) => {
   const b = document.createElement("button");
   b.type = "button"; b.setAttribute("role","tab");
   b.dataset.i = i;
-  b.innerHTML = `Activity ${sec.dataset.act}<span class="tick"></span>`;
+  b.innerHTML = `A<span class="long">ctivity </span><span class="short-a">${sec.dataset.act}</span><span class="tick"></span>`;
   b.title = sec.querySelector("h2").textContent;
   b.onclick = () => show(i);
   tabs.appendChild(b);
